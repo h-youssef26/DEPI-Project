@@ -1,6 +1,9 @@
 .env
-data/
-__pycache__/
-.pytest_cache/
-*.pyc
-venv/
+**/.env
+**/venv/
+**/.venv/
+**/__pycache__/
+**/.pytest_cache/
+**/*.pyc
+AWS-CONF/data/events.db
+AWS-CONF/data/snapshots/snapshot_*.json

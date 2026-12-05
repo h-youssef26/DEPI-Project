@@ -1,0 +1,146 @@
+[
+  {
+    "version": "0",
+    "detail-type": "AWS API Call via CloudTrail",
+    "source": "aws.ec2",
+    "region": "eu-north-1",
+    "detail": {
+      "eventID": "s1",
+      "eventTime": "2026-10-25T10:34:50Z",
+      "eventName": "AuthorizeSecurityGroupIngress",
+      "awsRegion": "eu-north-1",
+      "sourceIPAddress": "41.65.10.20",
+      "userIdentity": {
+        "type": "IAMUser",
+        "userName": "ahmed",
+        "arn": "arn:aws:iam::123456789012:user/ahmed"
+      },
+      "requestParameters": {
+        "groupId": "sg-0web",
+        "ipPermissions": {
+          "items": [
+            {
+              "ipProtocol": "tcp",
+              "fromPort": 22,
+              "toPort": 22,
+              "groups": {},
+              "ipRanges": {
+                "items": [
+                  {
+                    "cidrIp": "0.0.0.0/0"
+                  }
+                ]
+              },
+              "ipv6Ranges": {},
+              "prefixListIds": {}
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "version": "0",
+    "detail-type": "AWS API Call via CloudTrail",
+    "source": "aws.ec2",
+    "region": "eu-north-1",
+    "detail": {
+      "eventID": "s2",
+      "eventTime": "2026-10-25T10:50:00Z",
+      "eventName": "PutRolePolicy",
+      "awsRegion": "eu-north-1",
+      "sourceIPAddress": "41.65.10.20",
+      "userIdentity": {
+        "type": "IAMUser",
+        "userName": "ahmed",
+        "arn": "arn:aws:iam::123456789012:user/ahmed"
+      },
+      "requestParameters": {
+        "roleName": "AppRole",
+        "policyName": "TooBroad",
+        "policyDocument": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:*\",\"Resource\":\"*\"}]}"
+      }
+    }
+  },
+  {
+    "version": "0",
+    "detail-type": "AWS API Call via CloudTrail",
+    "source": "aws.ec2",
+    "region": "eu-north-1",
+    "detail": {
+      "eventID": "s3a",
+      "eventTime": "2026-10-25T11:55:00Z",
+      "eventName": "DeleteBucketPublicAccessBlock",
+      "awsRegion": "eu-north-1",
+      "sourceIPAddress": "41.65.10.20",
+      "userIdentity": {
+        "type": "IAMUser",
+        "userName": "ahmed",
+        "arn": "arn:aws:iam::123456789012:user/ahmed"
+      },
+      "requestParameters": {
+        "bucketName": "csci-customer-data-123456789012",
+        "Host": "csci-customer-data-123456789012.s3.amazonaws.com"
+      }
+    }
+  },
+  {
+    "version": "0",
+    "detail-type": "AWS API Call via CloudTrail",
+    "source": "aws.ec2",
+    "region": "eu-north-1",
+    "detail": {
+      "eventID": "s3b",
+      "eventTime": "2026-10-25T11:56:00Z",
+      "eventName": "PutBucketPolicy",
+      "awsRegion": "eu-north-1",
+      "sourceIPAddress": "41.65.10.20",
+      "userIdentity": {
+        "type": "IAMUser",
+        "userName": "ahmed",
+        "arn": "arn:aws:iam::123456789012:user/ahmed"
+      },
+      "requestParameters": {
+        "bucketName": "csci-customer-data-123456789012",
+        "bucketPolicy": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "PublicRead",
+              "Effect": "Allow",
+              "Principal": "*",
+              "Action": "s3:GetObject",
+              "Resource": "arn:aws:s3:::csci-customer-data-123456789012/*"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "version": "0",
+    "detail-type": "AWS API Call via CloudTrail",
+    "source": "aws.ec2",
+    "region": "eu-north-1",
+    "detail": {
+      "eventID": "benign",
+      "eventTime": "2026-10-25T11:57:00Z",
+      "eventName": "DescribeInstances",
+      "awsRegion": "eu-north-1",
+      "sourceIPAddress": "41.65.10.20",
+      "userIdentity": {
+        "type": "IAMUser",
+        "userName": "ahmed",
+        "arn": "arn:aws:iam::123456789012:user/ahmed"
+      },
+      "requestParameters": {}
+    }
+  },
+  {
+    "version": "0",
+    "detail-type": "Config Configuration Item Change",
+    "detail": {
+      "configurationItem": {}
+    }
+  }
+]

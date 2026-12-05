@@ -1,0 +1,18 @@
+{
+  "eventTime": "2026-10-24T11:20:05Z",
+  "eventSource": "s3.amazonaws.com",
+  "eventName": "DeletePublicAccessBlock",
+  "awsRegion": "eu-central-1",
+  "sourceIPAddress": "41.65.10.20",
+  "userIdentity": {
+    "type": "IAMUser",
+    "userName": "ahmed",
+    "arn": "arn:aws:iam::123456789012:user/ahmed"
+  },
+  "requestParameters": {
+    "bucketName": "customer-data",
+    "Host": "customer-data.s3.eu-central-1.amazonaws.com",
+    "publicAccessBlock": ""
+  },
+  "eventID": "c3d4e5f6-3333-4444-5555-666677778888"
+}

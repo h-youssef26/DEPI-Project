@@ -1,0 +1,29 @@
+{
+  "eventTime": "2026-10-24T11:21:30Z",
+  "eventSource": "s3.amazonaws.com",
+  "eventName": "PutBucketPolicy",
+  "awsRegion": "eu-central-1",
+  "sourceIPAddress": "41.65.10.20",
+  "userIdentity": {
+    "type": "IAMUser",
+    "userName": "ahmed",
+    "arn": "arn:aws:iam::123456789012:user/ahmed"
+  },
+  "requestParameters": {
+    "bucketName": "customer-data",
+    "Host": "customer-data.s3.eu-central-1.amazonaws.com",
+    "bucketPolicy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "PublicRead",
+          "Effect": "Allow",
+          "Principal": "*",
+          "Action": "s3:GetObject",
+          "Resource": "arn:aws:s3:::customer-data/*"
+        }
+      ]
+    }
+  },
+  "eventID": "d4e5f6a7-4444-5555-6666-777788889999"
+}

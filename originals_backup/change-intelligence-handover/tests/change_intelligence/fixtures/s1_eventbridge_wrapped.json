@@ -1,0 +1,36 @@
+{
+  "version": "0",
+  "id": "11111111-aaaa-bbbb-cccc-222222222222",
+  "detail-type": "AWS API Call via CloudTrail",
+  "source": "aws.ec2",
+  "account": "123456789012",
+  "time": "2026-10-25T10:35:12Z",
+  "region": "us-east-1",
+  "resources": [],
+  "detail": {
+    "eventTime": "2026-10-25T10:35:12Z",
+    "eventSource": "ec2.amazonaws.com",
+    "eventName": "AuthorizeSecurityGroupIngress",
+    "awsRegion": "us-east-1",
+    "sourceIPAddress": "41.65.10.20",
+    "userIdentity": {
+      "type": "AssumedRole",
+      "arn": "arn:aws:sts::123456789012:assumed-role/LabAdmin/ahmed",
+      "sessionContext": {
+        "sessionIssuer": { "type": "Role", "userName": "LabAdmin" }
+      }
+    },
+    "requestParameters": {
+      "groupId": "sg-0web",
+      "ipPermissions": {
+        "items": [{
+          "ipProtocol": "tcp",
+          "fromPort": 22,
+          "toPort": 22,
+          "ipRanges": { "items": [{ "cidrIp": "0.0.0.0/0" }] }
+        }]
+      }
+    },
+    "eventID": "e5f6a7b8-5555-6666-7777-888899990000"
+  }
+}

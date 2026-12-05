@@ -1,0 +1,243 @@
+{
+  "before": {
+    "snapshot_id": "00000000-0000-0000-0000-000000000001",
+    "taken_at": "2026-10-25T10:00:00+00:00"
+  },
+  "after": {
+    "snapshot_id": "00000000-0000-0000-0000-000000000002",
+    "taken_at": "2026-10-25T10:35:00+00:00"
+  },
+  "summary": {
+    "attack_paths_before": 0,
+    "attack_paths_after": 1,
+    "new": 1,
+    "removed": 0,
+    "changed": 0,
+    "worst_new_path_severity": "HIGH"
+  },
+  "new_attack_paths": [
+    {
+      "id": "internet > sg:sg-0web > ec2:i-0web > role:AppRole > bucket:csci-customer-data-123456789012",
+      "nodes": [
+        "internet",
+        "sg:sg-0web",
+        "ec2:i-0web",
+        "role:AppRole",
+        "bucket:csci-customer-data-123456789012"
+      ],
+      "description": "Internet -> csci-web-sg (sg-0web) -> web-server -> AppRole -> csci-customer-data-123456789012 [high data; list/read]",
+      "exposure": "tcp/22 open to 0.0.0.0/0",
+      "target": "bucket:csci-customer-data-123456789012",
+      "sensitivity": "high",
+      "access_levels": [
+        "list",
+        "read"
+      ],
+      "path_score": 75,
+      "path_severity": "HIGH",
+      "score_breakdown": {
+        "exposure": 40,
+        "privilege": 10,
+        "data_sensitivity": 20,
+        "environment": 5
+      },
+      "score_inputs": {
+        "exposure_kind": "admin_port",
+        "access_levels": [
+          "list",
+          "read"
+        ],
+        "grant_covers_all_buckets": false,
+        "data_sensitivity": "high",
+        "environments": []
+      },
+      "fix_candidates": [
+        {
+          "action": "revoke_sg_ingress",
+          "group_id": "sg-0web",
+          "protocol": "tcp",
+          "from_port": 22,
+          "to_port": 22,
+          "cidr": "0.0.0.0/0",
+          "breaks_paths": 1
+        },
+        {
+          "action": "remove_role_s3_access",
+          "role_name": "AppRole",
+          "bucket_name": "csci-customer-data-123456789012",
+          "policies": [
+            "ReadCustomerData"
+          ],
+          "breaks_paths": 1
+        }
+      ]
+    }
+  ],
+  "removed_attack_paths": [],
+  "changed_attack_paths": [],
+  "exposure_changes": {
+    "added": [
+      {
+        "node": "sg:sg-0web",
+        "what": "tcp/22 open to 0.0.0.0/0",
+        "resource_type": "security_group",
+        "resource_id": "sg-0web",
+        "group_id": "sg-0web",
+        "protocol": "tcp",
+        "from_port": 22,
+        "to_port": 22,
+        "cidr": "0.0.0.0/0"
+      }
+    ],
+    "removed": []
+  },
+  "access_changes": [],
+  "paths_before": 0,
+  "paths_after": 1,
+  "events": [
+    {
+      "event_id": "s1",
+      "event_time": "2026-10-25T10:34:50Z",
+      "event_name": "AuthorizeSecurityGroupIngress",
+      "change_type": "SG_ADMIN_PORT_OPEN",
+      "severity": "HIGH",
+      "reason": "sg-0web now allows public access: SSH (tcp/22) from 0.0.0.0/0.",
+      "applied": true,
+      "actor": "ahmed",
+      "resource": {
+        "type": "AWS::EC2::SecurityGroup",
+        "id": "sg-0web"
+      },
+      "graph_node": "sg:sg-0web",
+      "related_new_paths": [
+        "internet > sg:sg-0web > ec2:i-0web > role:AppRole > bucket:csci-customer-data-123456789012"
+      ],
+      "impact": "Created 1 new attack path(s); worst: HIGH (75/100) to bucket:csci-customer-data-123456789012."
+    },
+    {
+      "event_id": "s2",
+      "event_time": "2026-10-25T10:50:00Z",
+      "event_name": "PutRolePolicy",
+      "change_type": "IAM_ADMIN_PRIVILEGES_GRANTED",
+      "severity": "HIGH",
+      "reason": "Policy allows wildcard action s3:* on every resource (\"*\").",
+      "applied": true,
+      "actor": "ahmed",
+      "resource": {
+        "type": "AWS::IAM::Role",
+        "id": "AppRole"
+      },
+      "graph_node": "role:AppRole",
+      "impact": "Event is newer than the 'after' snapshot: take a new snapshot to see its effect."
+    },
+    {
+      "event_id": "s3a",
+      "event_time": "2026-10-25T11:55:00Z",
+      "event_name": "DeleteBucketPublicAccessBlock",
+      "change_type": "S3_BUCKET_PUBLIC_ACCESS",
+      "severity": "HIGH",
+      "reason": "Bucket Public Access Block was deleted.",
+      "applied": true,
+      "actor": "ahmed",
+      "resource": {
+        "type": "AWS::S3::Bucket",
+        "id": "csci-customer-data-123456789012"
+      },
+      "graph_node": "bucket:csci-customer-data-123456789012",
+      "impact": "Event is newer than the 'after' snapshot: take a new snapshot to see its effect."
+    },
+    {
+      "event_id": "s3b",
+      "event_time": "2026-10-25T11:56:00Z",
+      "event_name": "PutBucketPolicy",
+      "change_type": "S3_BUCKET_PUBLIC_ACCESS",
+      "severity": "HIGH",
+      "reason": "Bucket policy allows Principal \"*\" (public).",
+      "applied": true,
+      "actor": "ahmed",
+      "resource": {
+        "type": "AWS::S3::Bucket",
+        "id": "csci-customer-data-123456789012"
+      },
+      "graph_node": "bucket:csci-customer-data-123456789012",
+      "impact": "Event is newer than the 'after' snapshot: take a new snapshot to see its effect."
+    },
+    {
+      "event_id": "benign",
+      "event_time": "2026-10-25T11:57:00Z",
+      "event_name": "DescribeInstances",
+      "change_type": "BENIGN",
+      "severity": "LOW",
+      "reason": "Normal activity or no major security risk detected.",
+      "applied": true,
+      "actor": "ahmed",
+      "resource": {
+        "type": null,
+        "id": null
+      },
+      "graph_node": null,
+      "impact": "No security-relevant change."
+    }
+  ],
+  "current_attack_paths": [
+    {
+      "id": "internet > sg:sg-0web > ec2:i-0web > role:AppRole > bucket:csci-customer-data-123456789012",
+      "nodes": [
+        "internet",
+        "sg:sg-0web",
+        "ec2:i-0web",
+        "role:AppRole",
+        "bucket:csci-customer-data-123456789012"
+      ],
+      "description": "Internet -> csci-web-sg (sg-0web) -> web-server -> AppRole -> csci-customer-data-123456789012 [high data; list/read]",
+      "exposure": "tcp/22 open to 0.0.0.0/0",
+      "target": "bucket:csci-customer-data-123456789012",
+      "sensitivity": "high",
+      "access_levels": [
+        "list",
+        "read"
+      ],
+      "path_score": 75,
+      "path_severity": "HIGH",
+      "score_breakdown": {
+        "exposure": 40,
+        "privilege": 10,
+        "data_sensitivity": 20,
+        "environment": 5
+      },
+      "score_inputs": {
+        "exposure_kind": "admin_port",
+        "access_levels": [
+          "list",
+          "read"
+        ],
+        "grant_covers_all_buckets": false,
+        "data_sensitivity": "high",
+        "environments": []
+      },
+      "fix_candidates": [
+        {
+          "action": "revoke_sg_ingress",
+          "group_id": "sg-0web",
+          "protocol": "tcp",
+          "from_port": 22,
+          "to_port": 22,
+          "cidr": "0.0.0.0/0",
+          "breaks_paths": 1
+        },
+        {
+          "action": "remove_role_s3_access",
+          "role_name": "AppRole",
+          "bucket_name": "csci-customer-data-123456789012",
+          "policies": [
+            "ReadCustomerData"
+          ],
+          "breaks_paths": 1
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    "1 event(s) skipped (not CloudTrail API calls)"
+  ]
+}

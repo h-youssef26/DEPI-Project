@@ -1,0 +1,40 @@
+
+{
+  "snapshot_id": "snapshot-001",
+  "account_id": "123456789012",
+  "region": "eu-north-1",
+  "captured_at": "2026-12-01T05:00:00Z",
+  "resources": {
+    "ec2_instances": [
+      {
+        "instance_id": "i-0123456789abcdef0",
+        "state": "running",
+        "public_ip": "54.12.34.56",
+        "private_ip": "10.0.1.10",
+        "security_groups": ["sg-0123456789abcdef0"]
+      }
+    ],
+    "security_groups": [
+      {
+        "group_id": "sg-0123456789abcdef0",
+        "group_name": "web-server-sg",
+        "ingress_rules": [
+          {
+            "protocol": "tcp",
+            "from_port": 22,
+            "to_port": 22,
+            "cidr": "0.0.0.0/0"
+          }
+        ],
+        "egress_rules": []
+      }
+    ],
+    "iam_roles": [],
+    "iam_policies": [],
+    "s3_buckets": [],
+    "vpcs": [],
+    "subnets": [],
+    "route_tables": [],
+    "network_interfaces": []
+  }
+}

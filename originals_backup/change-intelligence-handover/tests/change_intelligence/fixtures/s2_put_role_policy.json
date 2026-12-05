@@ -1,0 +1,19 @@
+
+{
+  "eventTime": "2026-10-24T11:02:41Z",
+  "eventSource": "iam.amazonaws.com",
+  "eventName": "PutRolePolicy",
+  "awsRegion": "us-east-1",
+  "sourceIPAddress": "41.65.10.20",
+  "userIdentity": {
+    "type": "IAMUser",
+    "userName": "ahmed",
+    "arn": "arn:aws:iam::123456789012:user/ahmed"
+  },
+  "requestParameters": {
+    "roleName": "AppRole",
+    "policyName": "AppS3Access",
+    "policyDocument": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:*\",\"Resource\":\"*\"}]}"
+  },
+  "eventID": "b2c3d4e5-2222-3333-4444-555566667777"
+}

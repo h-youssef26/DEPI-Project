@@ -1,0 +1,76 @@
+[
+  {
+    "event_id": "test-uuid-1",
+    "event_time": "2026-10-20T10:35:12Z",
+    "event_name": "AuthorizeSecurityGroupIngress",
+    "actor": {
+      "type": "IAMUser",
+      "name": "ahmed",
+      "arn": "arn:aws:iam::123456789012:user/ahmed"
+    },
+    "source_ip": "192.168.1.5",
+    "region": "us-east-1",
+    "resource": {
+      "type": "AWS::EC2::SecurityGroup",
+      "id": "sg-0abc"
+    },
+    "request_parameters": {
+      "ipPermissions": {
+        "items": [
+          {
+            "ipProtocol": "tcp",
+            "fromPort": 22,
+            "toPort": 22,
+            "ipRanges": [
+              {
+                "cidrIp": "0.0.0.0/0"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "change_type": null,
+    "severity": null
+  },
+  {
+    "event_id": "test-uuid-2",
+    "event_time": "2026-10-20T11:00:00Z",
+    "event_name": "AttachRolePolicy",
+    "actor": {
+      "type": "IAMUser",
+      "name": "admin",
+      "arn": "arn:aws:iam::123456789012:user/admin"
+    },
+    "source_ip": "192.168.1.10",
+    "region": "us-east-1",
+    "resource": {
+      "type": "AWS::IAM::Role",
+      "id": "TestRole"
+    },
+    "request_parameters": {
+      "policyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
+    },
+    "change_type": null,
+    "severity": null
+  },
+  {
+    "event_id": "test-uuid-3",
+    "event_time": "2026-10-20T11:30:00Z",
+    "event_name": "DeletePublicAccessBlock",
+    "actor": {
+      "type": "IAMUser",
+      "name": "dev",
+      "arn": "arn:aws:iam::123456789012:user/dev"
+    },
+    "source_ip": "192.168.1.15",
+    "region": "us-east-1",
+    "resource": {
+      "type": "AWS::S3::Bucket",
+      "id": "my-test-bucket"
+    },
+    "request_parameters": {},
+    "change_type": null,
+    "severity": null
+  }
+]

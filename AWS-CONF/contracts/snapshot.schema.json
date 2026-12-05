@@ -1,0 +1,117 @@
+
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cloud Security Platform Snapshot",
+  "type": "object",
+  "required": [
+    "snapshot_id",
+    "account_id",
+    "region",
+    "captured_at",
+    "resources",
+    "relationships"
+  ],
+  "properties": {
+    "relationships": {
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "source",
+      "relationship",
+      "target"
+    ],
+    "properties": {
+      "source": {
+        "type": "string"
+      },
+      "relationship": {
+        "type": "string"
+      },
+      "target": {
+        "type": "string"
+      }
+    }
+  }
+},
+    "snapshot_id": {
+      "type": "string"
+    },
+    "account_id": {
+      "type": "string"
+    },
+    "region": {
+      "type": "string"
+    },
+    "captured_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "resources": {
+      "type": "object",
+      "required": [
+        "ec2_instances",
+        "security_groups",
+        "iam_roles",
+        "iam_policies",
+        "s3_buckets",
+        "vpcs",
+        "subnets",
+        "route_tables",
+        "network_interfaces"
+      ],
+      "properties": {
+        "ec2_instances": {
+          "type": "array"
+        },
+        "security_groups": {
+          "type": "array"
+        },
+        "iam_roles": {
+          "type": "array"
+        },
+        "iam_policies": {
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "policy_name": {
+        "type": ["string", "null"]
+      },
+      "policy_id": {
+        "type": ["string", "null"]
+      },
+      "arn": {
+        "type": ["string", "null"]
+      },
+      "path": {
+        "type": ["string", "null"]
+      },
+      "default_version_id": {
+        "type": ["string", "null"]
+      },
+      "document": {
+        "type": ["object", "array", "string", "null"]
+      }
+    }
+  }
+},
+        "s3_buckets": {
+          "type": "array"
+        },
+        "vpcs": {
+          "type": "array"
+        },
+        "subnets": {
+          "type": "array"
+        },
+        "route_tables": {
+          "type": "array"
+        },
+        "network_interfaces": {
+          "type": "array"
+        }
+      }
+    }
+  }
+}
