@@ -5,6 +5,7 @@ import logging
 from pathlib import Path
 
 from flask import Flask, g, jsonify, request, send_from_directory
+from flask_cors import CORS
 
 from ..config import PART1_DIR, Settings, load_dotenv_file
 from ..graph.builder import build_graph
@@ -52,6 +53,7 @@ def create_app(settings=None, store=None, provider=None, remediator=None):
     auth.seed_admin(store, s.admin_user, s.admin_password)
 
     app = Flask(__name__, static_folder=None)
+    CORS(app, resources={r"/*": {"origins": ["http://127.0.0.1:5500"]}})
     app.config["orch"], app.config["settings"] = orch, s
     workers = {"sqs": None, "scan": None}
     app.config["workers"] = workers

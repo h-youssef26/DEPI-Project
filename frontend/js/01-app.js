@@ -120,7 +120,7 @@ const fmtT=t=>{if(!t)return"–";const d=new Date(t);return isNaN(d)?esc(t):d.to
 
 /* ---------- http ---------- */
 async function api(path,o={}){
-  const r=await fetch(path,{method:o.method||"GET",headers:{"Content-Type":"application/json",...(ST.token?{Authorization:"Bearer "+ST.token}:{})},body:o.body===undefined?undefined:JSON.stringify(o.body)});
+  const r=await fetch("http://127.0.0.1:8000"+path,{method:o.method||"GET",headers:{"Content-Type":"application/json",...(ST.token?{Authorization:"Bearer "+ST.token}:{})},body:o.body===undefined?undefined:JSON.stringify(o.body)});
   let d=null;try{d=await r.json()}catch(e){}
   if(r.status===401&&path!=="/auth/login"){logout(true);throw Object.assign(new Error("Session expired, please sign in again"),{status:401})}
   if(!r.ok)throw Object.assign(new Error((d&&(d.error||d.message))||("HTTP "+r.status)),{status:r.status,data:d});
