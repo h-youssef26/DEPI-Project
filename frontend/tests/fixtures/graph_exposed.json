@@ -1,0 +1,244 @@
+{
+ "snapshot_id": "mock-base",
+ "elements": {
+  "nodes": [
+   {
+    "data": {
+     "id": "internet",
+     "kind": "internet",
+     "label": "Internet",
+     "on_attack_path": true
+    }
+   },
+   {
+    "data": {
+     "id": "bucket:customer-data",
+     "kind": "bucket",
+     "label": "customer-data",
+     "sensitivity": "high",
+     "is_public": true,
+     "public_but_blocked": false,
+     "environment": "prod",
+     "on_attack_path": true
+    }
+   },
+   {
+    "data": {
+     "id": "bucket:public-assets",
+     "kind": "bucket",
+     "label": "public-assets",
+     "sensitivity": "low",
+     "is_public": false,
+     "public_but_blocked": false,
+     "environment": "prod",
+     "on_attack_path": false
+    }
+   },
+   {
+    "data": {
+     "id": "role:AppRole",
+     "kind": "role",
+     "label": "AppRole",
+     "on_attack_path": true
+    }
+   },
+   {
+    "data": {
+     "id": "sg:sg-web",
+     "kind": "sg",
+     "label": "sg-web (sg-web)",
+     "on_attack_path": true
+    }
+   },
+   {
+    "data": {
+     "id": "ec2:i-web",
+     "kind": "ec2",
+     "label": "web",
+     "state": "running",
+     "public_ip": "203.0.113.10",
+     "internet_routable": true,
+     "environment": "prod",
+     "on_attack_path": true
+    }
+   }
+  ],
+  "edges": [
+   {
+    "data": {
+     "id": "internet>bucket:customer-data:public_access",
+     "source": "internet",
+     "target": "bucket:customer-data",
+     "type": "public_access",
+     "via": [
+      "policy"
+     ],
+     "on_attack_path": true
+    }
+   },
+   {
+    "data": {
+     "id": "role:AppRole>bucket:customer-data:can_access",
+     "source": "role:AppRole",
+     "target": "bucket:customer-data",
+     "type": "can_access",
+     "levels": [
+      "list",
+      "read"
+     ],
+     "policies": [
+      "ReadCustomerData"
+     ],
+     "conditional": false,
+     "all_buckets": false,
+     "on_attack_path": true
+    }
+   },
+   {
+    "data": {
+     "id": "internet>sg:sg-web:ingress_open",
+     "source": "internet",
+     "target": "sg:sg-web",
+     "type": "ingress_open",
+     "rules": [
+      {
+       "protocol": "tcp",
+       "from_port": 22,
+       "to_port": 22,
+       "cidrs": [
+        "0.0.0.0/0"
+       ],
+       "admin_ports": [
+        22
+       ]
+      }
+     ],
+     "admin_port": true,
+     "on_attack_path": true
+    }
+   },
+   {
+    "data": {
+     "id": "sg:sg-web>ec2:i-web:attached",
+     "source": "sg:sg-web",
+     "target": "ec2:i-web",
+     "type": "attached",
+     "on_attack_path": true
+    }
+   },
+   {
+    "data": {
+     "id": "ec2:i-web>role:AppRole:runs_as",
+     "source": "ec2:i-web",
+     "target": "role:AppRole",
+     "type": "runs_as",
+     "on_attack_path": true
+    }
+   }
+  ]
+ },
+ "paths": [
+  {
+   "id": "internet > bucket:customer-data",
+   "nodes": [
+    "internet",
+    "bucket:customer-data"
+   ],
+   "description": "Internet -> customer-data [high data; read]",
+   "exposure": "bucket is public (policy)",
+   "target": "bucket:customer-data",
+   "sensitivity": "high",
+   "access_levels": [
+    "read"
+   ],
+   "path_score": 80,
+   "path_severity": "HIGH",
+   "score_breakdown": {
+    "exposure": 40,
+    "privilege": 10,
+    "data_sensitivity": 20,
+    "environment": 10
+   },
+   "score_inputs": {
+    "exposure_kind": "public_bucket",
+    "access_levels": [
+     "read"
+    ],
+    "grant_covers_all_buckets": false,
+    "data_sensitivity": "high",
+    "environments": [
+     "prod"
+    ]
+   },
+   "fix_candidates": [
+    {
+     "action": "block_public_access",
+     "bucket_name": "customer-data",
+     "via": [
+      "policy"
+     ],
+     "breaks_paths": 1
+    }
+   ]
+  },
+  {
+   "id": "internet > sg:sg-web > ec2:i-web > role:AppRole > bucket:customer-data",
+   "nodes": [
+    "internet",
+    "sg:sg-web",
+    "ec2:i-web",
+    "role:AppRole",
+    "bucket:customer-data"
+   ],
+   "description": "Internet -> sg-web (sg-web) -> web -> AppRole -> customer-data [high data; list/read]",
+   "exposure": "tcp/22 open to 0.0.0.0/0",
+   "target": "bucket:customer-data",
+   "sensitivity": "high",
+   "access_levels": [
+    "list",
+    "read"
+   ],
+   "path_score": 80,
+   "path_severity": "HIGH",
+   "score_breakdown": {
+    "exposure": 40,
+    "privilege": 10,
+    "data_sensitivity": 20,
+    "environment": 10
+   },
+   "score_inputs": {
+    "exposure_kind": "admin_port",
+    "access_levels": [
+     "list",
+     "read"
+    ],
+    "grant_covers_all_buckets": false,
+    "data_sensitivity": "high",
+    "environments": [
+     "prod"
+    ]
+   },
+   "fix_candidates": [
+    {
+     "action": "revoke_sg_ingress",
+     "group_id": "sg-web",
+     "protocol": "tcp",
+     "from_port": 22,
+     "to_port": 22,
+     "cidr": "0.0.0.0/0",
+     "breaks_paths": 1
+    },
+    {
+     "action": "remove_role_s3_access",
+     "role_name": "AppRole",
+     "bucket_name": "customer-data",
+     "policies": [
+      "ReadCustomerData"
+     ],
+     "breaks_paths": 1
+    }
+   ]
+  }
+ ],
+ "warnings": []
+}

@@ -1,0 +1,11 @@
+{
+  "name": "cci-dashboard",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Change Intelligence Console (static, vanilla JS, no build step). Served by the Flask backend at http://127.0.0.1:8000/",
+  "scripts": {
+    "check": "node --check js/00-adapter.js && node --check js/00-layout.js && node --check js/01-app.js && node --check js/02-gdyn.js && node --check js/03-soc-graph.js && node --check js/04-guide.js && node --check js/05-pages.js",
+    "test": "node --test tests/adapter.test.js"
+  },
+  "devDependencies": {}
+}

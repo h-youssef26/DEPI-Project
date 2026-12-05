@@ -1,0 +1,107 @@
+{
+ "snapshot_id": "mock-base",
+ "elements": {
+  "nodes": [
+   {
+    "data": {
+     "id": "internet",
+     "kind": "internet",
+     "label": "Internet",
+     "on_attack_path": false
+    }
+   },
+   {
+    "data": {
+     "id": "bucket:customer-data",
+     "kind": "bucket",
+     "label": "customer-data",
+     "sensitivity": "high",
+     "is_public": false,
+     "public_but_blocked": false,
+     "environment": "prod",
+     "on_attack_path": false
+    }
+   },
+   {
+    "data": {
+     "id": "bucket:public-assets",
+     "kind": "bucket",
+     "label": "public-assets",
+     "sensitivity": "low",
+     "is_public": false,
+     "public_but_blocked": false,
+     "environment": "prod",
+     "on_attack_path": false
+    }
+   },
+   {
+    "data": {
+     "id": "role:AppRole",
+     "kind": "role",
+     "label": "AppRole",
+     "on_attack_path": false
+    }
+   },
+   {
+    "data": {
+     "id": "sg:sg-web",
+     "kind": "sg",
+     "label": "sg-web (sg-web)",
+     "on_attack_path": false
+    }
+   },
+   {
+    "data": {
+     "id": "ec2:i-web",
+     "kind": "ec2",
+     "label": "web",
+     "state": "running",
+     "public_ip": "203.0.113.10",
+     "internet_routable": true,
+     "environment": "prod",
+     "on_attack_path": false
+    }
+   }
+  ],
+  "edges": [
+   {
+    "data": {
+     "id": "role:AppRole>bucket:customer-data:can_access",
+     "source": "role:AppRole",
+     "target": "bucket:customer-data",
+     "type": "can_access",
+     "levels": [
+      "list",
+      "read"
+     ],
+     "policies": [
+      "ReadCustomerData"
+     ],
+     "conditional": false,
+     "all_buckets": false,
+     "on_attack_path": false
+    }
+   },
+   {
+    "data": {
+     "id": "sg:sg-web>ec2:i-web:attached",
+     "source": "sg:sg-web",
+     "target": "ec2:i-web",
+     "type": "attached",
+     "on_attack_path": false
+    }
+   },
+   {
+    "data": {
+     "id": "ec2:i-web>role:AppRole:runs_as",
+     "source": "ec2:i-web",
+     "target": "role:AppRole",
+     "type": "runs_as",
+     "on_attack_path": false
+    }
+   }
+  ]
+ },
+ "paths": [],
+ "warnings": []
+}

@@ -1,0 +1,17 @@
+/* Pages added for backend features the provided console had no screen for (Changes, Incidents, Attack paths, Resources,
+   Remediation, Operations). Only existing tokens, fonts, radii and component classes of 01-base.css are reused. */
+.navbar{padding:10px 16px 0;position:relative;z-index:2}.navbar .seg{flex-wrap:wrap}.navbar .seg button{padding:6px 14px;font-size:13px}
+#pages{position:relative;z-index:1}.pg{margin:12px 16px 16px}.pg>h2{margin-bottom:2px}.pg .small{margin-bottom:6px}
+.gempty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;color:var(--mut);pointer-events:none;padding:24px;font-size:13px;z-index:2}.gempty b{color:var(--tx);font-size:15px}
+.tblw{overflow-x:auto}.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{font:600 11.5px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}.tbl tr[data-id]:hover td,.tbl tr[data-ch]:hover td{background:var(--panel2);cursor:pointer}
+.flt{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.flt input{min-width:200px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:10px}.sub-card{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel2)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:700px){.cols{grid-template-columns:1fr}}
+dialog#mdlg{max-width:880px;max-height:88vh;overflow:auto}.dl{display:block}.dl.add{background:#4cae8e22}.dl.del{background:#d9596b22}
+.tagc{display:inline-block;font-size:11px;padding:1px 8px;border:1px solid var(--line);border-radius:99px;color:var(--mut);margin:1px 3px 1px 0}
+.bar2{display:flex;align-items:center;gap:8px;font-size:11.5px;margin:3px 0}.bar2 .t{flex:1;height:7px;border-radius:4px;background:#182132}.bar2 .f{height:100%;border-radius:4px;background:var(--ac)}.bar2 .l{width:90px;color:var(--mut)}
+.empty{padding:18px;text-align:center;color:var(--mut);font-size:13px;border:1px dashed var(--line);border-radius:10px;margin:10px 0}
+.err{padding:10px;border:1px solid #d9596b;border-radius:10px;color:#e08a97;font-size:13px;margin:10px 0}
+[hidden]{display:none!important}

@@ -1,0 +1,184 @@
+diff -ruN a/integrated/frontend/index.html integrated/frontend/index.html
+--- a/integrated/frontend/index.html	2026-12-05 06:28:16.327675134 +0000
++++ integrated/frontend/index.html	2026-12-05 06:28:16.345714072 +0000
+@@ -13,10 +13,10 @@
+ <div><h1>Change Intelligence Console</h1><div class="sub">Cloud Security Change Intelligence &amp; Attack Path Platform</div></div></div>
+ <div class="hr"><div id="thr" class="thr">THREAT LEVEL · SECURE</div><span class="chip mono" id="mode">CONNECTING…</span><span class="chip" id="whoami" title="Signed-in user"></span><button id="lo" title="Sign out">Sign out</button>
+ <label class="vol">🔊<input id="vol" type="range" min="0" max="100" value="70" style="width:80px"></label>
+-<button class="run" id="aws">☁ Collect snapshot</button>
++<button class="run" id="aws">☁ Collect Changes</button>
+ <details class="set"><summary>⚙ Settings</summary><div class="pop"><button id="snd">Sound: on</button><button id="spk">🔊 Cyber Siren</button><button id="amb">Ambient: off</button><button id="mx">Matrix: on</button><button id="th">Theme</button></div></details></div>
+ </header>
+-<nav id="nav" class="navbar" aria-label="Pages"><span class="seg"><button data-pg="overview" class="p">Overview</button><button data-pg="incidents">Incidents</button><button data-pg="changes">Changes</button><button data-pg="paths">Attack paths</button><button data-pg="resources">Resources</button><button data-pg="remediation">Remediation</button><button data-pg="operations">Operations</button></span></nav>
++<nav id="nav" class="navbar" aria-label="Pages"><span class="seg"><button data-pg="overview" class="p">Overview</button><button data-pg="incidents">Incidents</button><button data-pg="changes">Changes</button><button data-pg="paths">Attack paths</button><button data-pg="resources">Resources</button><button data-pg="remediation">Remediation</button></span></nav>
+ <div id="pg-overview" data-page="overview">
+ <div class="kpis card">
+ <div class="kpi"><svg class="ring" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" stroke="#1f2937"/><circle id="rg" cx="22" cy="22" r="18" stroke="var(--ac)" stroke-dasharray="113.1" stroke-dashoffset="113.1" transform="rotate(-90 22 22)" style="transition:.6s"/></svg><div><b id="k0">0</b><span>Current risk</span></div></div>
+diff -ruN a/integrated/frontend/js/01-app.js integrated/frontend/js/01-app.js
+--- a/integrated/frontend/js/01-app.js	2026-12-05 06:28:16.327721254 +0000
++++ integrated/frontend/js/01-app.js	2026-12-05 06:28:16.346970701 +0000
+@@ -216,7 +216,7 @@
+   POSK.forEach(id=>{const g=NE[id],n=NODE[id],c=g.querySelector(".nc");g.classList.toggle("on",!!n.onPath);g.style.opacity=anyHot&&!n.onPath?".4":"";c.setAttribute("style",n.onPath?`stroke:${SCol[n.sev]||SCol.HIGH}`:"")});
+   secPaint(E_);threat(sc);
+   const ge=$("#gempty");
+-  if(ST.noSnapshot){ge.hidden=false;ge.innerHTML="<b>No snapshot yet</b><span>Press “Collect snapshot” to read the AWS account (read-only). The graph is built from that snapshot.</span>"}
++  if(ST.noSnapshot){ge.hidden=false;ge.innerHTML="<b>No snapshot yet</b><span>Press “Collect Changes” to read the AWS account (read-only). The graph is built from the latest snapshot.</span>"}
+   else if(v&&!v.nodes.length){ge.hidden=false;ge.innerHTML="<b>No resources in the latest snapshot</b><span>Nothing to draw. Collect a new snapshot after resources exist.</span>"}
+   else if(!ST.loaded){ge.hidden=false;ge.innerHTML="<b>Loading…</b>"}
+   else ge.hidden=true;
+@@ -282,7 +282,14 @@
+ $("#pipe").innerHTML=["CloudTrail","EventBridge","SQS","Config snapshot","Detection","Attack paths","Change intel","Incident"].map((s,i)=>`<div>${i+1}<br>${s}</div>`).join("");
+ 
+ /* ---------- controls ---------- */
+-$("#aws").onclick=()=>{if(confirm("Collect a new snapshot now? This only READS the AWS account (read-only profile)."))doOp("Collect snapshot",()=>api("/snapshots/collect",{method:"POST"}),r=>"snapshot "+r.snapshot_id.slice(0,8)+" collected")};
++$("#aws").onclick=()=>{if(!confirm("Collect changes now? This ingests events already collected, reads the AWS account (read-only profile) and compares it with the previous snapshot."))return;
++  doOp("Collect changes",async()=>{const out={};
++    out.part1=await api("/ingest/part1",{method:"POST"});                                           // events the Part 1 collector stored
++    const w=await api("/worker/status").catch(()=>null),q=w&&w.sqs_consumer;
++    if(q&&!q.running&&(q.configured||q.queue_url))out.sqs=await api("/ingest/sqs?wait=5",{method:"POST"});   // only when a queue is configured and no background consumer is already polling it
++    out.scan=await api("/scan",{method:"POST"});return out},                                         // new snapshot + diff against the previous one
++    r=>{const n=(r.scan.changes||[]).length,ev=((r.part1&&r.part1.results)||[]).length+((r.sqs&&r.sqs.results)||[]).length;
++      return r.scan.status==="baseline_created"?"First snapshot stored: nothing to compare yet. Collect again after a change.":n+" change(s) from snapshot diff"+(ev?", "+ev+" event(s) ingested":"")})};
+ $("#only").onclick=()=>{const on=$("#g").classList.toggle("only");$("#only").style.borderColor=on?"var(--ac)":""};
+ $("#snd").onclick=e=>{AX();snd=!snd;M.gain.value=snd?vol:0;e.target.textContent="Sound: "+(snd?"on":"off")};
+ $("#vol").oninput=e=>{vol=e.target.value/100;if(M&&snd)M.gain.value=vol};
+diff -ruN a/integrated/frontend/js/04-guide.js integrated/frontend/js/04-guide.js
+--- a/integrated/frontend/js/04-guide.js	2026-12-05 06:28:16.327767034 +0000
++++ integrated/frontend/js/04-guide.js	2026-12-05 06:28:25.724112911 +0000
+@@ -11,7 +11,7 @@
+  thr:{ar:["مستوى التهديد","ده ملخص حالة الحساب كله: SECURE يعني مفيش incident مفتوح، وكل ما الخطورة تزيد بيتحرك لـ GUARDED ثم ELEVATED ثم HIGH ثم SEVERE. بيتحسب من الـ incidents المفتوحة بس."],
+   en:["Threat level","A one-word summary of the whole account. SECURE means nothing is open; it rises through GUARDED, ELEVATED, HIGH and SEVERE as open incidents add risk."]},
+  mode:{ar:["مصدر البيانات ووضع الإصلاح","SOURCE بيقولك الـ snapshots جاية منين (aws = الحساب الحقيقي). FIX هو وضع الإصلاح: dry_run يعني الموافقة بتتسجل بس ومفيش حاجة بتتغيّر في AWS، و boto3 يعني الإصلاح بيتطبّق فعلاً على الموارد الحقيقية."],en:["Data source and fix mode","SOURCE says where snapshots come from (aws = the real account). FIX is the remediation mode: dry_run records the approval only and changes nothing in AWS; boto3 applies the fix to real resources."]},
+- aws:{ar:["Collect snapshot","بيقرأ حساب AWS (قراءة فقط بالـ read-only profile) وبيبني snapshot جديد، والـ Graph بيتحسب منه من جديد. مفيش أي تعديل على AWS."],en:["Collect snapshot","Reads the AWS account (read-only profile) into a new snapshot; the graph and attack paths are recalculated from it. Nothing in AWS is modified."]},
++ aws:{ar:["Collect Changes","بيجمّع التغييرات: بياخد الأحداث اللي اتجمعت، وبيقرأ حساب AWS (قراءة فقط) ويقارنه بآخر snapshot، وأي تغيير بيتحلّل وبيظهر في الصفحات. مفيش أي تعديل على AWS."],en:["Collect Changes","Collects changes: ingests events already collected, reads the AWS account (read-only) and compares it with the previous snapshot; every change is analysed and shown in the pages. Nothing in AWS is modified."]},
+  set:{ar:["الإعدادات","الصوت، الـ Ambient، الـ Matrix، والثيم."],en:["Settings","Sound, ambient, matrix background and theme."]},
+  snd:{ar:["الصوت","يفتح أو يقفل كل الأصوات."],en:["Sound","Turns every sound on or off."]},
+  spk:{ar:["حزمة الأصوات","بتختار شكل أصوات التنبيهات والـ pipeline وتسمع معاينة لكل واحدة."],en:["Sound pack","Choose the sound style for alerts and pipeline stages, with a preview."]},
+@@ -55,7 +55,7 @@
+  {a:"#svg",t:"3 · الـ Security Graph",p:["دي الخريطة: الـ Internet على الشمال والـ data على اليمين. الخط الأحمر هو الـ attack path. تقدر تسحب أي node، وحط الماوس عليه وأنا أقولك ده إيه."]},
+  {a:"section[style*='grid-area:r']",t:"4 · الـ Incidents",p:["هنا النتيجة: الـ severity والسبب وإيه اللي اتغيّر والمسار. بعدها Approve ← Remediate & verify."]},
+  {a:".kpis",t:"5 · الأرقام",p:["الـ Risk الكلي، عدد الـ incidents، الـ attack paths، والتغييرات. بتتحدّث تلقائياً من الـ backend."]},
+- {a:"#aws",t:"6 · قراءة الحساب",p:["Collect snapshot بيقرأ حساب AWS (قراءة فقط) ويحدّث الـ Graph والـ attack paths من الحالة الحالية."]},
++ {a:"#aws",t:"6 · تجميع التغييرات",p:["Collect Changes بيقارن حساب AWS (قراءة فقط) بآخر snapshot ويحدّث التغييرات والـ Graph والـ attack paths."]},
+  {a:null,t:"خلصنا 👌",p:["دلوقتي دوس على أي حاجة أو وقّف الماوس عليها وأنا أشرحها. دوس عليا أنا في أي وقت للجولة، أو دوس مرتين عشان أنام."]}
+ ];
+ /* ---------- the cloud character ---------- */
+diff -ruN a/integrated/frontend/js/05-pages.js integrated/frontend/js/05-pages.js
+--- a/integrated/frontend/js/05-pages.js	2026-12-05 06:28:16.327786533 +0000
++++ integrated/frontend/js/05-pages.js	2026-12-05 06:28:25.715154896 +0000
+@@ -1,4 +1,4 @@
+-/* ===== Pages for backend features: Incidents, Changes, Attack paths, Resources, Remediation, Operations.
++/* ===== Pages for backend features: Incidents, Changes, Attack paths, Resources, Remediation.
+    Every table is filled from the backend; empty results show an empty state, failures show the error. ===== */
+ (()=>{"use strict";
+ const C=window.CCI,api=C.api,esc=C.esc,SC=C.SCol,AD=window.CCIAdapter,fmt=C.fmtT,ST=C.ST,$=s=>document.querySelector(s);
+@@ -41,14 +41,14 @@
+   <div class="k">Current configuration</div><pre>${esc(pretty(r.configuration))}</pre>`)}catch(e){C.toast(e.message)}};
+ 
+ /* ---------- pages ---------- */
+-const PG={},PS={changes:{f:{},off:0},incidents:{f:{}},resources:{t:"",q:""},ops:{log:""}};
++const PG={},PS={changes:{f:{},off:0},incidents:{f:{}},resources:{t:"",q:""}};
+ const sec=(id,title,sub)=>{let s=$("#pg-"+id);if(!s){s=document.createElement("section");s.id="pg-"+id;s.className="card pg";s.hidden=true;s.dataset.page=id;s.innerHTML=`<h2>${title}</h2><div class="mut small">${sub}</div><div class="body"></div>`;$("#pages").appendChild(s)}return s.querySelector(".body")};
+ const typing=()=>{const a=document.activeElement;return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest("#pages")};
+ 
+ PG.incidents=async()=>{const b=sec("incidents","Incidents","Correlated changes that need attention. Select one to open it in the console."),f=PS.incidents.f;
+   try{const q=new URLSearchParams(Object.entries(f).filter(([,v])=>v)).toString(),rows=await api("/incidents"+(q?"?"+q:""));
+   b.innerHTML=`<div class="flt"><select id="i-st">${opts({open:"Open",under_review:"Under review",in_progress:"In progress",resolved:"Resolved",false_positive:"False positive"},f.status,"All statuses")}</select><select id="i-lv">${opts(arr(SEVS),f.level,"All levels")}</select></div>`+
+-  (rows.length?`<div class="tblw"><table class="tbl"><tr><th>Severity</th><th>Title</th><th>Status</th><th>Risk</th><th>Changes</th><th>Last event</th></tr>${rows.map(i=>`<tr data-id="${esc(i.incident_id)}"><td>${sevB(i.severity)}</td><td>${esc(i.title)}<div class="mono small mut">${esc(i.incident_id)}</div></td><td>${esc(C.statusLabel[i.status]||i.status)}</td><td>${i.risk.score}</td><td>${i.changes}</td><td>${esc(fmt(i.last_event_time))}</td></tr>`).join("")}</table></div>`:empty("No incidents match."));
++  (rows.length?`<div class="tblw"><table class="tbl"><tr><th>Severity</th><th>Title</th><th>Status</th><th>Risk</th><th>Changes</th><th>Last event</th></tr>${rows.map(i=>`<tr data-id="${esc(i.incident_id)}"><td>${sevB(i.severity)}</td><td>${esc(i.title)}<div class="mono small mut">${esc(i.incident_id)}</div></td><td>${esc(C.statusLabel[i.status]||i.status)}</td><td>${i.risk.score}</td><td>${i.changes}</td><td>${esc(fmt(i.last_event_time))}</td></tr>`).join("")}</table></div>`:empty(Object.values(f).some(Boolean)?"No incidents match the filters.":"No incidents. Incidents are opened when a detected change creates risk."));
+   $("#i-st").onchange=e=>{f.status=e.target.value;render("incidents")};$("#i-lv").onchange=e=>{f.level=e.target.value;render("incidents")};
+   b.querySelectorAll("tr[data-id]").forEach(r=>r.onclick=()=>{go("overview");C.pick(r.dataset.id)})}catch(e){b.innerHTML=errB(e)}};
+ 
+@@ -56,14 +56,14 @@
+   try{const q=new URLSearchParams({...Object.fromEntries(Object.entries(f).filter(([,v])=>v)),limit:50,offset:s.off}),d=await api("/changes?"+q);
+   b.innerHTML=`<div class="flt"><select id="c-sv">${opts(arr(SEVS),f.severity,"All severities")}</select><select id="c-rt">${opts(RTYPES,f.resource_type,"All resource types")}</select><select id="c-sr">${opts({sqs:"SQS",snapshot_diff:"Snapshot diff"},f.source,"All sources")}</select><select id="c-rv">${opts(REVIEW,f.review_status,"All review states")}</select><input id="c-q" placeholder="Search summary, resource, actor, event" value="${esc(f.q||"")}"><button id="c-clr">Clear</button></div>`+
+   (d.items.length?`<div class="tblw"><table class="tbl"><tr><th>Severity</th><th>Time</th><th>Resource</th><th>Summary</th><th>Source</th><th>Review</th></tr>${d.items.map(c=>`<tr data-ch="${esc(c.change_id)}"><td>${sevB(c.severity)}</td><td class="mono small">${esc(fmt(c.event_time))}</td><td class="mono small">${esc(c.resource_type)}<br>${esc(c.resource_id)}</td><td>${esc(c.summary)}</td><td>${(c.detection_sources||[]).map(x=>`<span class="tagc">${esc(x)}</span>`).join("")}</td><td>${esc(REVIEW[c.review_status]||c.review_status||"–")}</td></tr>`).join("")}</table></div>
+-  <div class="flt"><button id="c-pv" ${s.off?"":"disabled"}>‹ Previous</button><span class="mut small">${s.off+1}–${s.off+d.items.length} of ${d.total}</span><button id="c-nx" ${s.off+50<d.total?"":"disabled"}>Next ›</button></div>`:empty("No changes match the filters."));
++  <div class="flt"><button id="c-pv" ${s.off?"":"disabled"}>‹ Previous</button><span class="mut small">${s.off+1}–${s.off+d.items.length} of ${d.total}</span><button id="c-nx" ${s.off+50<d.total?"":"disabled"}>Next ›</button></div>`:empty(Object.values(f).some(Boolean)?"No changes match the filters.":"No changes recorded yet. Press “Collect Changes” after something changed in AWS, or wait for events from the collector."));
+   const bind=(id,k)=>{$(id).onchange=e=>{f[k]=e.target.value;s.off=0;render("changes")}};bind("#c-sv","severity");bind("#c-rt","resource_type");bind("#c-sr","source");bind("#c-rv","review_status");
+   $("#c-q").onkeydown=e=>{if(e.key==="Enter"){f.q=e.target.value;s.off=0;render("changes")}};$("#c-clr").onclick=()=>{s.f={};s.off=0;render("changes")};
+   const pv=$("#c-pv"),nx=$("#c-nx");if(pv)pv.onclick=()=>{s.off=Math.max(0,s.off-50);render("changes")};if(nx)nx.onclick=()=>{s.off+=50;render("changes")};
+   b.querySelectorAll("tr[data-ch]").forEach(r=>r.onclick=()=>C.openChange(r.dataset.ch))}catch(e){b.innerHTML=errB(e)}};
+ 
+ PG.paths=async()=>{const b=sec("paths","Attack paths","Computed from the latest snapshot only: Internet → EC2 → IAM role → S3, and Internet → public S3. Fixed paths disappear on the next snapshot."),v=ST.view;
+-  if(ST.noSnapshot){b.innerHTML=empty("No snapshot yet. Use “Collect snapshot”.");return}
++  if(ST.noSnapshot){b.innerHTML=empty("No snapshot yet. Use “Collect Changes”.");return}
+   if(!v){b.innerHTML=empty("Loading…");return}
+   b.innerHTML=(v.warnings.length?`<div class="err">${v.warnings.map(esc).join("<br>")}</div>`:"")+`<div class="mut small">Snapshot ${esc(v.snapshotId)} · ${v.paths.length} path${v.paths.length==1?"":"s"}</div>`+
+   (v.paths.length?v.paths.map(p=>`<div class="sub-card" style="margin-top:10px"><div class="row">${sevB(p.severity)}<span class="mono">score ${p.score}</span></div><div class="mono small" style="margin:6px 0">${esc(p.description)}</div><div class="small mut">Exposure: ${esc(p.exposure)}</div>
+@@ -74,7 +74,7 @@
+ 
+ PG.resources=async()=>{const b=sec("resources","Resource inventory","Resources of the latest snapshot with their incident and change status."),s=PS.resources;
+   try{const d=await api("/resources"+(s.t?"?type="+s.t:""));
+-  if(!d.snapshot_id){b.innerHTML=empty("No snapshot yet. Use “Collect snapshot”.");return}
++  if(!d.snapshot_id){b.innerHTML=empty("No snapshot yet. Use “Collect Changes”.");return}
+   const items=d.items.filter(i=>!s.q||(i.id+" "+(i.name||"")).toLowerCase().includes(s.q.toLowerCase()));
+   b.innerHTML=`<div class="mut small">Snapshot ${esc(d.snapshot_id)} · ${esc(fmt(d.taken_at))}${(d.data_gaps||[]).length?` · <span class="rm">${d.data_gaps.length} data gap(s): ${esc(d.data_gaps.join("; "))}</span>`:""}</div>
+   <div class="flt"><select id="r-t">${opts(RTYPES,s.t,"All types")}</select><input id="r-q" placeholder="Filter by id or name" value="${esc(s.q)}">${Object.entries(d.counts||{}).map(([k,v])=>`<span class="tagc">${esc(RTYPES[k]||k)} ${v}</span>`).join("")}</div>`+
+@@ -82,33 +82,15 @@
+   $("#r-t").onchange=e=>{s.t=e.target.value;render("resources")};$("#r-q").oninput=e=>{s.q=e.target.value;clearTimeout(PG._t);PG._t=setTimeout(()=>render("resources"),300)};
+   b.querySelectorAll("tr[data-id]").forEach(r=>r.onclick=()=>{const[t,...i]=r.dataset.id.split("|");C.openResource(t,i.join("|"))})}catch(e){b.innerHTML=errB(e)}};
+ 
+-PG.remediation=async()=>{const b=sec("remediation","Remediation","Fixes are previewed first and applied only after explicit approval. The mode below decides whether AWS changes."),h=ST.health||{};
++PG.remediation=async()=>{const b=sec("remediation","Remediation","");
+   try{const acts=await api("/remediations"),need=ST.incs.filter(i=>AD.isActive(i.status)&&(ST.det[i.incident_id]?(ST.det[i.incident_id].fix||[]).some(f=>f.automatic):false));
+-  b.innerHTML=`<div class="sub-card"><b>Mode: <span style="color:${h.remediation_mode==="boto3"?"#d9596b":"inherit"}">${esc(h.remediation_mode||"?")}</span></b><div class="small mut">${h.remediation_mode==="dry_run"?"Approvals are recorded; nothing changes in AWS.":h.remediation_mode==="boto3"?"Approved fixes change REAL AWS resources, only those on the ALLOWED_* lists, using the separate write profile "+esc(h.remediation_profile||"")+".":"Mock mode: nothing touches AWS."}</div></div>
+-  <div class="k">Incidents with an automatic fix</div>${need.length?`<div class="tblw"><table class="tbl"><tr><th>Severity</th><th>Incident</th><th></th></tr>${need.map(i=>`<tr><td>${sevB(i.severity)}</td><td>${esc(i.title)}<div class="mono small mut">${esc(i.incident_id)}</div></td><td><button data-pv="${esc(i.incident_id)}">Preview</button> <button class="p" data-ap="${esc(i.incident_id)}">Approve…</button></td></tr>`).join("")}</table></div>`:empty("No active incident has an automatic fix.")}
++  b.innerHTML=`<div class="k">Incidents with an automatic fix</div>${need.length?`<div class="tblw"><table class="tbl"><tr><th>Severity</th><th>Incident</th><th></th></tr>${need.map(i=>`<tr><td>${sevB(i.severity)}</td><td>${esc(i.title)}<div class="mono small mut">${esc(i.incident_id)}</div></td><td><button data-pv="${esc(i.incident_id)}">Preview</button> <button class="p" data-ap="${esc(i.incident_id)}">Approve…</button></td></tr>`).join("")}</table></div>`:empty("No active incident has an automatic fix.")}
+   <div class="k">History</div>${acts.length?`<div class="tblw"><table class="tbl"><tr><th>#</th><th>Incident</th><th>Action</th><th>Status</th><th>By</th><th>Created</th><th></th></tr>${acts.map(a=>`<tr><td>${a.id}</td><td class="mono small">${esc(a.incident_id)}</td><td class="mono small">${esc(a.action)}</td><td>${esc(a.status)}${a.error?`<div class="rm small">${esc(a.error)}</div>`:""}</td><td>${esc(a.requested_by)}</td><td class="mono small">${esc(fmt(a.created_at))}</td><td>${a.status==="done"?`<button data-rb="${a.id}">Rollback</button>`:""}</td></tr>`).join("")}</table></div>`:empty("No remediation actions yet.")}`;
+   b.querySelectorAll("[data-pv]").forEach(x=>x.onclick=()=>window.previewFix(x.dataset.pv));b.querySelectorAll("[data-ap]").forEach(x=>x.onclick=()=>window.approveFlow(x.dataset.ap));
+   b.querySelectorAll("[data-rb]").forEach(x=>x.onclick=()=>{if(confirm("Roll back action #"+x.dataset.rb+"? This re-applies the stored previous state."))C.doOp("Rollback",()=>api("/remediations/"+x.dataset.rb+"/rollback",{method:"POST"}),r=>"rollback: "+r.status)})}catch(e){b.innerHTML=errB(e)}};
+ 
+-PG.operations=async()=>{const b=sec("operations","Operations","Collection, detection and pipeline health."),s=PS.ops;
+-  try{const[h,w,sn,lg,fl]=await Promise.all([api("/health"),api("/worker/status"),api("/snapshots"),api("/event-log"+(s.log?"?status="+s.log:"")+(s.log?"&":"?")+"limit=30"),api("/failures")]),st=ST.stats||{};
+-  const bars=o=>{const e=Object.entries(o||{}).filter(([,v])=>v>0),m=Math.max(1,...e.map(x=>x[1]));return e.length?e.map(([k,v])=>`<div class="bar2"><span class="l">${esc(RTYPES[k]||k)}</span><span class="t"><span class="f" style="display:block;width:${v/m*100}%"></span></span><span>${v}</span></div>`).join(""):'<div class="mut small">No data yet</div>'};
+-  b.innerHTML=`<div class="grid2"><div class="sub-card"><b>Backend</b><div class="mono small" style="margin-top:6px">snapshot source: ${esc(h.snapshot_source)}<br>remediation: ${esc(h.remediation_mode)}<br>region: ${esc(h.region)}<br>read profile: ${esc(h.read_profile)}<br>snapshots stored: ${h.snapshots}</div></div>
+-  <div class="sub-card"><b>Workers</b><div class="mono small" style="margin-top:6px">SQS consumer: ${esc(JSON.stringify(w.sqs_consumer))}<br>auto scan: ${esc(JSON.stringify(w.auto_scan))}</div></div>
+-  <div class="sub-card"><b>Changes by severity</b>${bars(st.changes_by_severity)}</div><div class="sub-card"><b>Changes by resource type</b>${bars(st.changes_by_type)}</div></div>
+-  <div class="k">Actions</div><div class="btns"><button class="p" id="o-col">Collect snapshot</button><button id="o-scan">Run snapshot-diff scan</button><button id="o-p1">Ingest Part 1 events</button><button id="o-sqs">Poll SQS once</button></div>
+-  <div class="mut small" style="margin-top:6px">Collect and scan only read AWS. “Poll SQS once” receives up to 10 messages from the configured queue; processed messages are deleted by the existing consumer.</div>
+-  <div class="k">Snapshots</div>${sn.length?`<div class="tblw"><table class="tbl"><tr><th>#</th><th>Snapshot</th><th>Taken</th><th>Account</th></tr>${sn.slice(0,10).map(x=>`<tr><td>${x.seq}</td><td class="mono small">${esc(x.snapshot_id)}</td><td>${esc(fmt(x.taken_at))}</td><td class="mono small">${esc(x.account_id)}</td></tr>`).join("")}</table></div>`:empty("No snapshots.")}
+-  <div class="k">Event log</div><div class="flt"><select id="o-ls">${opts({processed:"Processed",ignored:"Ignored",duplicate:"Duplicate",failed:"Failed"},s.log,"All")}</select></div>${lg.length?`<div class="tblw"><table class="tbl"><tr><th>Time</th><th>Event</th><th>Status</th><th>Reason</th><th>Source</th></tr>${lg.map(x=>`<tr><td class="mono small">${esc(fmt(x.received_at))}</td><td class="mono small">${esc(x.event_name||x.event_id)}</td><td>${esc(x.status)}</td><td>${esc(x.reason||"")}</td><td>${esc(x.source)}</td></tr>`).join("")}</table></div>`:empty("No events logged.")}
+-  <div class="k">Processing failures (${fl.length})</div>${fl.length?`<div class="tblw"><table class="tbl"><tr><th>Last seen</th><th>Source</th><th>Attempts</th><th>Error</th><th>Resolved</th></tr>${fl.map(x=>`<tr><td class="mono small">${esc(fmt(x.last_seen))}</td><td>${esc(x.source)}</td><td>${x.attempts}</td><td>${esc(x.error)}</td><td>${x.resolved?"yes":"no"}</td></tr>`).join("")}</table></div>`:empty("No processing failures.")}`;
+-  $("#o-col").onclick=()=>$("#aws").click();
+-  $("#o-scan").onclick=()=>C.doOp("Scan",()=>api("/scan",{method:"POST"}),r=>"scan: "+(r.status||JSON.stringify(r).slice(0,80))).then(()=>render("operations"));
+-  $("#o-p1").onclick=()=>C.doOp("Ingest Part 1",()=>api("/ingest/part1",{method:"POST"}),r=>"part1: "+(r.count??JSON.stringify(r).slice(0,80))).then(()=>render("operations"));
+-  $("#o-sqs").onclick=()=>{if(confirm("Receive up to 10 messages from the real SQS queue and process them? Processed messages are deleted from the queue (existing behaviour)."))C.doOp("Poll SQS",()=>api("/ingest/sqs?wait=5",{method:"POST"}),r=>"sqs: "+((r.results||[]).length)+" message(s)").then(()=>render("operations"))};
+-  $("#o-ls").onchange=e=>{s.log=e.target.value;render("operations")}}catch(e){b.innerHTML=errB(e)}};
+-
+ /* ---------- router ---------- */
+-let cur="overview";const NAMES=["overview","incidents","changes","paths","resources","remediation","operations"];
++let cur="overview";const NAMES=["overview","incidents","changes","paths","resources","remediation"];
+ function render(n){if(PG[n])return PG[n]()}
+ function vis(n){$("#pg-overview").hidden=n!=="overview";document.querySelectorAll("#pages>section").forEach(s=>s.hidden=s.dataset.page!==n)}
+ function go(n){if(!NAMES.includes(n))n="overview";cur=n;vis(n);
+diff -ruN -x __pycache__ a/integrated/tests/test_frontend_browser.py integrated/tests/test_frontend_browser.py
+--- a/integrated/tests/test_frontend_browser.py	2026-12-05 06:28:16.329256660 +0000
++++ integrated/tests/test_frontend_browser.py	2026-12-05 06:32:30.693244488 +0000
+@@ -108,9 +108,23 @@
+     page.locator("#pg-resources tr[data-id]", has_text="customer-data").click(); page.wait_for_selector("#mdlg[open]")
+     assert "attack paths through this resource" in page.inner_text("#mdlg").lower(); page.click("#mdlg [data-close]")
+     page.click("#nav button[data-pg=remediation]"); page.wait_for_selector("#pg-remediation")
+-    assert "dry_run" in page.inner_text("#pg-remediation")
+-    page.click("#nav button[data-pg=operations]"); page.wait_for_selector("#o-scan")
+-    assert "event log" in page.inner_text("#pg-operations").lower()
++    rem = page.inner_text("#pg-remediation")
++    assert "ALLOWED_" not in rem and "REAL AWS" not in rem and "Mode:" not in rem and "explicit approval" not in rem   # info block removed
++    assert "incidents with an automatic fix" in rem.lower() and "history" in rem.lower()
++    assert page.locator("#nav button[data-pg=operations]").count() == 0 and page.locator("#pg-operations").count() == 0   # Operations page removed
++    page.goto(live["url"] + "#/operations"); page.wait_for_selector("#pg-overview:not([hidden])")                      # old link falls back to the overview
++
++    # ---- Collect Changes: runs the existing ingest + scan endpoints and the new change shows up (no click on any other button)
++    calls = []
++    page.on("request", lambda r: calls.append((r.method, r.url.split("/", 3)[3])) if r.method == "POST" else None)
++    page.once("dialog", lambda d: d.accept())
++    assert page.inner_text("#aws").strip().lower().endswith("collect changes")
++    live["prov"].world["resources"]["vpcs"].append({"vpc_id": "vpc-collected", "cidr": "10.9.0.0/16", "tags": {}})
++    page.click("#aws"); page.wait_for_function("document.querySelector('#S').innerText.includes('vpc-collected')", timeout=10000)
++    posts = [c[1] for c in calls]
++    assert "ingest/part1" in posts and "scan" in posts and "snapshots/collect" not in posts and posts.index("ingest/part1") < posts.index("scan")
++    page.click("#nav button[data-pg=changes]")
++    page.wait_for_function("document.querySelector('#pg-changes').innerText.includes('vpc-collected')", timeout=8000); page.click("#nav button[data-pg=overview]")
+ 
+     # ---- dry-run approval: preview modal, nothing changes in (mock) AWS
+     page.click("#nav button[data-pg=overview]"); page.wait_for_selector("#b-appr:not([disabled])")

@@ -1,0 +1,100 @@
+{
+  "_comment": "TEMPLATE ONLY - not applied. Rule A (region eu-north-1): EC2 + S3. Rule B (us-east-1, IAM is global): IAM. Both target the same SQS queue. See docs/EVENTBRIDGE.md.",
+  "rule_A_eu_north_1": {
+    "source": [
+      "aws.ec2",
+      "aws.s3"
+    ],
+    "detail-type": [
+      "AWS API Call via CloudTrail"
+    ],
+    "detail": {
+      "eventName": [
+        "AuthorizeSecurityGroupIngress",
+        "AuthorizeSecurityGroupEgress",
+        "RevokeSecurityGroupIngress",
+        "RevokeSecurityGroupEgress",
+        "ModifySecurityGroupRules",
+        "UpdateSecurityGroupRuleDescriptionsIngress",
+        "UpdateSecurityGroupRuleDescriptionsEgress",
+        "CreateSecurityGroup",
+        "DeleteSecurityGroup",
+        "RunInstances",
+        "TerminateInstances",
+        "StopInstances",
+        "StartInstances",
+        "RebootInstances",
+        "ModifyInstanceAttribute",
+        "AssociateIamInstanceProfile",
+        "ReplaceIamInstanceProfileAssociation",
+        "AssociateAddress",
+        "DisassociateAddress",
+        "ModifyNetworkInterfaceAttribute",
+        "CreateNetworkInterface",
+        "DeleteNetworkInterface",
+        "CreateVpc",
+        "DeleteVpc",
+        "CreateInternetGateway",
+        "AttachInternetGateway",
+        "DetachInternetGateway",
+        "DeleteInternetGateway",
+        "CreateSubnet",
+        "DeleteSubnet",
+        "ModifySubnetAttribute",
+        "CreateRoute",
+        "ReplaceRoute",
+        "DeleteRoute",
+        "CreateRouteTable",
+        "DeleteRouteTable",
+        "AssociateRouteTable",
+        "DisassociateRouteTable",
+        "ReplaceRouteTableAssociation",
+        "CreateBucket",
+        "DeleteBucket",
+        "PutBucketPolicy",
+        "DeleteBucketPolicy",
+        "PutBucketAcl",
+        "PutBucketPublicAccessBlock",
+        "DeleteBucketPublicAccessBlock",
+        "PutBucketTagging",
+        "DeleteBucketTagging",
+        "PutBucketVersioning",
+        "PutBucketEncryption",
+        "DeleteBucketEncryption",
+        "PutBucketLogging",
+        "PutBucketWebsite",
+        "PutAccountPublicAccessBlock",
+        "DeleteAccountPublicAccessBlock"
+      ]
+    }
+  },
+  "rule_B_us_east_1_iam": {
+    "source": [
+      "aws.iam"
+    ],
+    "detail-type": [
+      "AWS API Call via CloudTrail"
+    ],
+    "detail": {
+      "eventName": [
+        "PutRolePolicy",
+        "DeleteRolePolicy",
+        "AttachRolePolicy",
+        "DetachRolePolicy",
+        "AttachUserPolicy",
+        "DetachUserPolicy",
+        "PutUserPolicy",
+        "AttachGroupPolicy",
+        "DetachGroupPolicy",
+        "PutGroupPolicy",
+        "CreateRole",
+        "DeleteRole",
+        "UpdateAssumeRolePolicy",
+        "CreatePolicy",
+        "CreatePolicyVersion",
+        "SetDefaultPolicyVersion",
+        "DeletePolicy"
+      ]
+    }
+  }
+}

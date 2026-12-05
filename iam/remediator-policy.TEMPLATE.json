@@ -1,0 +1,19 @@
+{
+  "_comment": "TEMPLATE ONLY - nothing has been created in your AWS account. Replace the <PLACEHOLDERS>, review, and create a SEPARATE identity (e.g. profile 'cci-remediator') only if you approve. Do NOT add these permissions to the read-only cci-collector.",
+  "Version": "2012-10-17",
+  "Statement": [
+    {"Sid": "ReadForPrechecks", "Effect": "Allow", "Action": ["ec2:DescribeSecurityGroups"], "Resource": "*"},
+    {"Sid": "FixAndRollbackOnlyTheseSecurityGroups", "Effect": "Allow",
+     "Action": ["ec2:RevokeSecurityGroupIngress", "ec2:AuthorizeSecurityGroupIngress"],
+     "Resource": ["arn:aws:ec2:eu-north-1:<ACCOUNT_ID>:security-group/<SG_ID>"]},
+    {"Sid": "FixAndRollbackOnlyThisRole", "Effect": "Allow",
+     "Action": ["iam:GetRolePolicy", "iam:DeleteRolePolicy", "iam:PutRolePolicy", "iam:DetachRolePolicy", "iam:AttachRolePolicy"],
+     "Resource": ["arn:aws:iam::<ACCOUNT_ID>:role/<ROLE_NAME>"]},
+    {"Sid": "FixAndRollbackOnlyTheseBuckets", "Effect": "Allow",
+     "Action": ["s3:GetBucketPublicAccessBlock", "s3:PutBucketPublicAccessBlock", "s3:DeleteBucketPublicAccessBlock",
+                "s3:GetBucketPolicy", "s3:PutBucketPolicy", "s3:DeleteBucketPolicy", "s3:GetBucketAcl", "s3:PutBucketAcl"],
+     "Resource": ["arn:aws:s3:::<BUCKET_NAME>"]},
+    {"Sid": "NeverEscalate", "Effect": "Deny", "Action": "iam:AttachRolePolicy", "Resource": "*",
+     "Condition": {"ArnEquals": {"iam:PolicyARN": "arn:aws:iam::aws:policy/AdministratorAccess"}}}
+  ]
+}
